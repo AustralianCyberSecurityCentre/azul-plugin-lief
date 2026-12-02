@@ -408,9 +408,9 @@ class TestExecute(test_template.TestPlugin):
         )
         self.assertIsNotNone(binary)
         assert binary is not None
-        assert binary is lief.ELF.Binary
+        assert isinstance(binary, lief.ELF.Binary)
         symbol = binary.imported_symbols[0]
-        symbol.name = b"\x80"
+        symbol.name = b"\x80" # type: ignore
 
         result = self.do_execution(
             data_in=[

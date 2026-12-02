@@ -326,7 +326,7 @@ class LiefELF(AzulPluginLiefBase):
                 direction = "export"
 
             # Possible for symbol_name to exceed value length limitation
-            symbol_name = self.feature_value_validator(f"elf_{direction}", symbol_name)
+            symbol_name = self.str_fv_validator(f"elf_{direction}", symbol_name)
             symbol_label = self.feature_label_validator(symbol_name)
 
             if symbol.name and direction:

@@ -392,3 +392,36 @@ class TestExecute(test_template.TestPlugin):
         self.assertIn("malformed", result.events[0].features)
         caught_malformed = result.events[0].features["malformed"]
         self.assertEqual(str(caught_malformed), expected)
+
+    def test_lief_elf_bytes_based_symbol_name(self):
+        """Tests on an ELF file that contains an import with a name as bytes.
+
+        Goal is just to ensure we don't throw un-caught exceptions.
+        """
+
+        # Load the sample and use lief to manipulate it
+        binary = lief.parse(
+            self.load_local_raw(
+                "factor",
+                description="Tiny ELF program from https://www.muppetlabs.com/~breadbox/software/tiny/useful.html",
+            )
+        )
+        self.assertIsNotNone(binary)
+        assert binary is not None
+        assert binary is lief.ELF.Binary
+        symbol = binary.imported_symbols[0]  
+        symbol.name = b"\x80"
+
+        result = self.do_execution(
+            data_in=[
+                (
+                    DataLabel.CONTENT,
+                    binary.write_to_bytes(),
+                )
+            ],
+            verify_input_content=False,
+        )
+        self.assertEqual(result.state.label, State.Label.COMPLETED)
+        self.assertIn("elf_import", result.events[0].features)
+        caught_symbol = result.events[0].features["elf_import"][0]
+        self.assertEqual(caught_symbol, FV("\\x80"))

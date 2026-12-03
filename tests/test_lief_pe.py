@@ -7090,3 +7090,38 @@ class TestExecute(test_template.TestPlugin):
             FV("4"),
             result.events[0].features["pe_subsystem"][0],
         )
+
+    def test_lief_pe_test(self):
+        """Tests on a PE file with long import function."""
+
+        result = self.do_execution(
+            data_in=[
+                (
+                    DataLabel.CONTENT,
+                    self.load_test_file_bytes(
+                        "23d6d3125da76b6b0139598eed722243012657e92d63dbe95ab8a4f6718b4591",
+                        "PE file with long import function.",
+                    ),
+                )
+            ]
+        )
+
+        self.assertEqual(
+            result.state,
+            State(State.Label.COMPLETED),
+        )
+
+        expected = str(
+            [
+                FV(
+                    "Feature value too long (pe_import_function) [ACTUAL SIZE: 4095]: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+                ),
+                FV(
+                    "Feature value too long (pe_import_function_fullname) [ACTUAL SIZE: 4108]: kernel32.dll!EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+                ),
+            ]
+        )
+
+        self.assertIn("malformed", result.events[0].features)
+        caught_malformed = result.events[0].features["malformed"]
+        self.assertEqual(str(caught_malformed), expected)

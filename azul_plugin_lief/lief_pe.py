@@ -707,13 +707,16 @@ class AzulPluginLiefPE(AzulPluginLiefBase):
                         self.features["pe_import_function_fullname"].append(full_name)
                         module_function_multicount[full_name] = 1
                 else:
-                    full_name = "{module}!{function}".format(module=module_name, function=import_function.name)
+                    full_name = self.feature_value_validator(
+                        "pe_import_function_fullname",
+                        "{module}!{function}".format(module=module_name, function=import_function.name),
+                    )
                     fullnames.append(full_name)
 
                     if full_name in self.features["pe_import_function_fullname"]:
                         module_function_multicount[full_name] += 1
                     else:
-                        function_name = import_function.name
+                        function_name = self.feature_value_validator("pe_import_function", import_function.name)
                         self.features["pe_import_function"].append(FeatureValue(function_name, label=module_name))
                         self.features["pe_import_function_fullname"].append(full_name)
                         module_function_multicount[full_name] = 1
